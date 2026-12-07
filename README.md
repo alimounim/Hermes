@@ -126,7 +126,9 @@ The mapping from dataset sign names is `SIGN_MAP` in `import_gislr.py`. GO, LOOK
 
 ## Call mode (Chert FaceTime)
 
-1. Put keys in `.env` / `.env.local` (never chat): `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` (same LiveKit project), `ELEVENLABS_API_KEY`, optional `GEMINI_API_KEY`, `AGENT_NAME=hermes-agent`.
+These steps run Hermes on your own [Chert FaceTime line](https://chert.dev/facetime). Follow the [Chert CLI quickstart](https://docs.trychert.com/facetime-cli/quickstart) to get access to an assigned line and find its **Chert project UUID**. Hermes reads the signer's camera, so confirm that the line supports FaceTime Video with [caller capture enabled](https://docs.trychert.com/facetime-cli/video).
+
+1. Put keys in `.env.local` (never chat): `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` (same LiveKit project), `ELEVENLABS_API_KEY`, optional `GEMINI_API_KEY`, `AGENT_NAME=hermes-agent`.
 2. Classifier ships at `models/sign_clf.joblib` (tracked in git). If it is missing locally, run `git checkout origin/main -- models/sign_clf.joblib`, or rebuild it with `python train.py`.
 3. Terminal A — start the agent worker:
 
@@ -136,15 +138,16 @@ source .venv/bin/activate
 python agent.py start
 ```
 
-4. Terminal B — connect Chert to this project/line:
+4. Terminal B — sign in and connect your assigned line. Choose your Chert project during sign-in and replace `YOUR_CHERT_PROJECT_UUID` below with that project's UUID:
 
 ```bash
-npx --yes --prefer-online @trychert/facetime@0.1.0-beta.21 setup --env-file .env.local --project c849395a-f541-42ad-81a3-a12d9fa43d94
+npx --yes --prefer-online @trychert/facetime@0.1.0-beta.21 login
+npx --yes --prefer-online @trychert/facetime@0.1.0-beta.21 setup --env-file .env.local --project YOUR_CHERT_PROJECT_UUID
 npx --yes --prefer-online @trychert/facetime@0.1.0-beta.21 doctor
 npx --yes --prefer-online @trychert/facetime@0.1.0-beta.21 dev --agent hermes-agent
 ```
 
-5. From an iPhone: FaceTime **Video** to **+17025109706** (or text `join Q7UYAY` to that number once if joining from another phone). You should hear Hermes greet within ~10s, then spoken English when signs are recognized.
+5. Once the connector is ready, place a FaceTime **Video** call to your assigned line with the caller's camera on. Follow your project's caller verification settings if the caller needs access. You should hear Hermes greet within ~10s, then spoken English when signs are recognized. The team's demo is at [signtovoice.us](https://signtovoice.us).
 
 **What FaceTime call mode does today (one mode):** you sign → Hermes **speaks** English into the call. Hearing-person speech is transcribed and shown as **Reply** text on Hermes’ video board: 1920×1080 landscape by default, switching to 1080×1920 portrait when the caller's camera is portrait (iPhone). The board streams at a steady 15 fps; a slower stream shows up as a gray tile in FaceTime (Apple FaceTime has no agent caption API — watch Hermes’ video pane). Layout uses fractional safe margins + a centered YOU/REPLY stack that survives phone and Mac FaceTime cover-crop. There is no in-call mode picker UI; the spoken greeting is the how-to.
 
